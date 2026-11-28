@@ -1,0 +1,11 @@
+title: Runtime and model are two objects
+goal: >
+  The InferenceService `iris` names a model (`pvc://models/iris/v1`, format
+  `tinyml`) but no ServingRuntime knows how to serve that format, so it is not
+  Ready. Write the ServingRuntime `tiny` for the tiny model server (draft in
+  `manifests/runtime.yaml`), get `iris` serving the model from the PVC, then
+  move it to the retrained model `iris/v2` by changing only the
+  InferenceService.
+namespaces: [serve]
+timeout: 240s
+concepts: [ServingRuntime, supportedModelFormats, autoSelect, modelFormat, storageUri, pvc://, /mnt/models, "{{.Name}}", kserve-container]

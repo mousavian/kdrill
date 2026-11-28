@@ -1,0 +1,11 @@
+title: Which runtime serves the model?
+goal: >
+  The platform team provides the ClusterServingRuntime `tiny-shared`; the
+  service `iris-std` runs on it. You need a debug variant of the runtime, for
+  one service only: `iris-debug` must be served by your own ServingRuntime
+  `tiny-debug` (it adds an environment variable), while every other
+  `tinyml` service in the namespace, today's and tomorrow's, keeps running on
+  the platform runtime.
+namespaces: [serve]
+timeout: 240s
+concepts: [ClusterServingRuntime, ServingRuntime, runtime selection order, autoSelect, priority, spec.predictor.model.runtime, pod labels from the runtime]

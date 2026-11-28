@@ -4,9 +4,10 @@
 there that still has a `BUILD.md`. If that is not this one, stop reading this
 file and open that course's brief instead.
 
-**Progress:** Course 1 (`kubeflow-trainer`) is **built** (11 lessons, Trainer v2.4.0; see STATUS.md and
-"Notes from building Course 1" at the end of this file). Continue with Course 2 (`kubeflow-kserve`);
-do not rebuild Course 1. Keep this file until the last Kubeflow course is built.
+**Progress:** Course 1 (`kubeflow-trainer`, 11 lessons, Trainer v2.4.0) and Course 2 (`kubeflow-kserve`, 12 lessons, KServe
+v0.21.0 in Standard mode) are **built** (see STATUS.md and "Notes from building Course 1" / "Notes from building Course 2" at
+the end of this file). Continue with Course 3 (`kubeflow-katib`); do not rebuild Courses 1 and 2. Keep this file until the last
+Kubeflow course is built.
 
 You are building kdrill course material in a fresh session. Read, in this
 order, before writing anything:
@@ -39,7 +40,7 @@ per session"; you may also stop after any of them and leave the rest):
 | Order | Course dir | Project | Fit on this machine |
 |---|---|---|---|
 | 1 | `courses/kubeflow-trainer` | Kubeflow Trainer (v2: `TrainJob`, runtimes) | **BUILT** (fits: controller about 60 MB) |
-| 2 | `courses/kubeflow-kserve` | KServe (`InferenceService`) in its no-Knative deployment mode | expected to fit; check cert-manager need |
+| 2 | `courses/kubeflow-kserve` | KServe (`InferenceService`) in its no-Knative deployment mode | **BUILT** (fits: controller about 30 MB, no cert-manager) |
 | 3 | `courses/kubeflow-katib` | Katib (`Experiment`, `Suggestion`, `Trial`) | uncertain: needs a database; measure |
 | 4 | `courses/kubeflow-pipelines` | Kubeflow Pipelines | probably too heavy (API server, DB, object store, workflow controller); measure before committing to it |
 
@@ -206,3 +207,34 @@ Facts a later Kubeflow course can reuse (details in STATUS.md, decisions 53 onwa
   optimization over TrainJob trials, behind the controller feature gates `OptimizationJob` and `TrainJobStatus`, which the
   `kubeflow-trainer` component does not enable). The CRD is installed, the feature is not taught; look at it again
   when designing the Katib course (docs: `docs/user-guides/optimizationjob.md` in the Trainer repository).
+
+## Notes from building Course 2 (`kubeflow-kserve`)
+
+Facts a later Kubeflow course can reuse (details in STATUS.md, decisions 65 onwards):
+
+- KServe v0.21.0 (latest stable on 2026-11-28; v0.22.0-rc0 exists). "Standard" is the current name of RawDeployment
+  (`defaultDeploymentMode: Standard`, annotation `serving.kserve.io/deploymentMode: Standard`). The release asset `kserve.yaml`
+  bundles everything; the `base/components/kserve` component vendors only the isvc controller part
+  (`controller.yaml`, 19 KB, images pinned by index digest) and downloads the six `serving.kserve.io` CRDs
+  (`kserve-crds.yaml`, 2.3 MB, sha256 in `crds.sha256`) from the release at install time.
+- **cert-manager is not needed if you bring your own certificate.** The controller mounts the Secret
+  `kserve-webhook-server-cert` and the webhook configurations need a `caBundle`; the upstream manifests get both from
+  cert-manager. `install.sh` makes a self-signed CA certificate with `openssl`, stores it in that Secret and sed-substitutes it
+  into `controller.yaml` (placeholder `KDRILL_CA_BUNDLE`). The CRDs of the release asset have no conversion webhook.
+- The CRDs ship **without descriptions**: `kubectl explain` shows field names only.
+- Standard mode facts verified on the live cluster: `canaryTrafficPercent` is accepted and ignored (the rolling update
+  replaces everything, no PREV/LATEST); `minReplicas: 0` is accepted and the HPA keeps one pod; an InferenceService with no
+  scaling fields gets an HPA with min = max = 1; `status.address.url` points at the transformer when there is one; the
+  default readiness probe is a TCP check on the container port; the chosen runtime is not recorded anywhere (a runtime's
+  `spec.labels` do reach the pods); namespaced runtimes are tried before cluster runtimes whatever the priority and only
+  `autoSelect: true` formats are candidates; a runtime change rolls the pods; S3 annotations of a Secret are copied into the
+  pod when it is created; a failed storage initializer is copied into `status.modelStatus.lastFailureInfo`.
+- `InferenceGraph` (Splitter, Sequence, Ensemble, Switch) works in Standard mode with the multi-arch `kserve/router` image and is
+  the supported way to split traffic; its router calls `http://<service>-predictor.<ns>.svc.cluster.local/v1/models/<service>:predict`.
+- The tiny model server and transformer live in `base/images/tiny-model` (stdlib Python on python:3.13-alpine, 70 MB). Models are
+  JSON files; `assets/models/` of the course holds v1 and v2 (the border sample `[6.3,2.9,5.0,1.7]` is class 2 under v1,
+  class 1 under v2). MinIO for S3 lessons: Chainguard build, pinned by digest, filled by a pod that runs boto3 from the
+  KServe storage-initializer image.
+- Not taught: LLMInferenceService (needs Gateway API, LeaderWorkerSet and more), ModelMesh/multi-model serving, LocalModelCache,
+  KEDA/OpenTelemetry autoscaling, the logger and batcher, explainers, gRPC, Knative (Serverless) mode, ingress/Gateway API
+  exposure (disabled: `disableIngressCreation: true`).

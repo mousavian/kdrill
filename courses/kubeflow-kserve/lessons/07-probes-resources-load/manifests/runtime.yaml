@@ -1,0 +1,22 @@
+# The runtime as the platform team left it: small limits, no probes (KServe adds a TCP probe on 8080).
+apiVersion: serving.kserve.io/v1alpha1
+kind: ServingRuntime
+metadata:
+  name: tiny
+spec:
+  supportedModelFormats:
+  - name: tinyml
+    version: "1"
+    autoSelect: true
+  protocolVersions: [v1, v2]
+  containers:
+  - name: kserve-container
+    image: kdrill.local/tiny-model:0.1.0
+    args: ["--model_name={{.Name}}", "--model_dir=/mnt/models", "--http_port=8080"]
+    env:
+    - {name: LOAD_DELAY, value: "15"}        # the model takes 15 s to load
+    - {name: LOAD_MEMORY_MB, value: "300"}   # and holds 300 MB of weights
+    ports: [{containerPort: 8080, protocol: TCP}]
+    resources:
+      requests: {cpu: 50m, memory: 64Mi}
+      limits: {cpu: 500m, memory: 192Mi}

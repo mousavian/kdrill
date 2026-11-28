@@ -1,0 +1,24 @@
+# Each prediction costs about 20 ms of CPU (PREDICT_COST_MS), so load shows up as CPU.
+apiVersion: serving.kserve.io/v1alpha1
+kind: ServingRuntime
+metadata:
+  name: tiny
+spec:
+  supportedModelFormats:
+  - name: tinyml
+    version: "1"
+    autoSelect: true
+  protocolVersions: [v1, v2]
+  containers:
+  - name: kserve-container
+    image: kdrill.local/tiny-model:0.1.0
+    args: ["--model_name={{.Name}}", "--model_dir=/mnt/models", "--http_port=8080"]
+    env:
+    - {name: PREDICT_COST_MS, value: "20"}
+    ports: [{containerPort: 8080, protocol: TCP}]
+    readinessProbe:
+      httpGet: {path: /v2/health/ready, port: 8080}
+      periodSeconds: 2
+    resources:
+      requests: {cpu: 100m, memory: 64Mi}
+      limits: {cpu: 400m, memory: 192Mi}

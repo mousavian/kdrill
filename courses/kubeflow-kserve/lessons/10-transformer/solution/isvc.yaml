@@ -1,0 +1,18 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: iris
+spec:
+  transformer:
+    containers:
+    - name: kserve-container
+      image: kdrill.local/tiny-model:0.1.0
+      command: [python, -u, /app/transformer.py]
+      resources:
+        requests: {cpu: 20m, memory: 32Mi}
+        limits: {memory: 128Mi}
+  predictor:
+    model:
+      modelFormat:
+        name: tinyml
+      storageUri: pvc://models/iris/v2

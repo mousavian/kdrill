@@ -1,0 +1,20 @@
+# Draft: the same service with a transformer. The image kdrill.local/tiny-model holds two programs:
+#   /app/server.py       the model server (the image's default entry point)
+#   /app/transformer.py  the transformer (millimetres to centimetres, class number to class name)
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: iris
+spec:
+  transformer:
+    containers:
+    - name: kserve-container
+      image: kdrill.local/tiny-model:0.1.0
+      resources:
+        requests: {cpu: 20m, memory: 32Mi}
+        limits: {memory: 128Mi}
+  predictor:
+    model:
+      modelFormat:
+        name: tinyml
+      storageUri: pvc://models/iris/v2

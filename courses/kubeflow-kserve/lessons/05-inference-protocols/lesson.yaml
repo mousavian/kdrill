@@ -1,0 +1,10 @@
+title: The v1 and v2 inference protocols
+goal: >
+  The client team speaks the v2 (open inference) protocol and wants `iris`
+  to answer it, but the InferenceService asks for protocol v2 and the runtime
+  only offers v1. Make `iris` Ready on protocol v2 without losing v1, call the
+  v2 health, metadata and infer endpoints, and record what the metadata says
+  the model expects in a ConfigMap `contract`.
+namespaces: [serve]
+timeout: 240s
+concepts: [inference protocol v1, open inference protocol v2, protocolVersion, protocolVersions of a runtime, model ready, model metadata, infer request]

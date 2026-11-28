@@ -1,0 +1,17 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: iris
+spec:
+  predictor:
+    model:
+      modelFormat:
+        name: tinyml
+      storageUri: pvc://models/iris/v1
+      resources:
+        requests: {cpu: 50m, memory: 384Mi}
+        limits: {cpu: 500m, memory: 512Mi}
+      readinessProbe:
+        httpGet: {path: /v1/models/iris, port: 8080}
+        periodSeconds: 2
+        failureThreshold: 3

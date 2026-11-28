@@ -1,0 +1,24 @@
+# The service: a transformer (millimetres to centimetres, class names out) in front of the model from the store.
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: flowers
+spec:
+  transformer:
+    containers:
+    - name: kserve-container
+      image: kdrill.local/tiny-model:0.1.0
+      command: [python, -u, /app/transformer.py]
+      resources:
+        requests: {cpu: 20m, memory: 32Mi}
+        limits: {memory: 128Mi}
+  predictor:
+    minReplicas: 1
+    maxReplicas: 2
+    scaleMetric: cpu
+    scaleTarget: 60
+    serviceAccountName: models-reader
+    model:
+      modelFormat:
+        name: tinyml
+      storageUri: s3://models/iris/v2

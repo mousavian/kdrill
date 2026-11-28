@@ -1,0 +1,32 @@
+# Three request loops against iris, about 15 requests a second in all. Off until you scale it up:
+#   kubectl scale deploy loadgen --replicas=1
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen
+spec:
+  replicas: 0
+  selector:
+    matchLabels: {app: loadgen}
+  template:
+    metadata:
+      labels: {app: loadgen}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: curl
+        image: docker.io/curlimages/curl:8.22.0
+        command:
+        - sh
+        - -c
+        - |
+          for i in 1 2 3; do
+            (while true; do
+               curl -s -o /dev/null -H 'Content-Type: application/json' -d '{"instances":[[6.3,2.9,5.0,1.7]]}' http://iris-predictor/v1/models/iris:predict
+               sleep 0.05
+             done) &
+          done
+          wait
+        resources:
+          requests: {cpu: 20m, memory: 16Mi}
+          limits: {memory: 64Mi}

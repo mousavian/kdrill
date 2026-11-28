@@ -1,0 +1,10 @@
+title: Your first InferenceService
+goal: >
+  The team serves a tiny flower classifier with a plain Deployment and Service
+  (`iris-today`). Serve the same container as a KServe InferenceService named
+  `iris`: apply the draft, find out why it does not become Ready, fix it, and
+  call it. KServe, not you, must create the Deployment, Service and
+  autoscaler, and the answers must match `iris-today`'s.
+namespaces: [serve]
+timeout: 180s
+concepts: [InferenceService, Standard mode, custom predictor container, kserve-container, Deployment Service HPA created by the controller, status.address.url, conditions]

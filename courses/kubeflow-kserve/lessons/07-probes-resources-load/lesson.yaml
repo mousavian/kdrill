@@ -1,0 +1,11 @@
+title: Probes, resources and model load time
+goal: >
+  The model of `iris` needs about 300 MB of memory and 15 seconds to load. As
+  configured, the pod is killed for using too much memory, and every update
+  of the service sends clients errors while the new pod loads. Give the model
+  the memory it needs (no more than twice that), make KServe route to a pod
+  only when the model is loaded, and prove it: a rollout must not fail a
+  single request.
+namespaces: [serve]
+timeout: 300s
+concepts: [resources requests limits, OOMKilled, readinessProbe, default tcp probe, model ready endpoint, rolling update, maxUnavailable maxSurge, load time]

@@ -1,0 +1,34 @@
+# Three services that were applied (they exist and are not Ready). The fourth, viewer, is in viewer.yaml.
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: ranker
+spec:
+  predictor:
+    model:
+      modelFormat:
+        name: tinyml
+      storageUri: pvc://models/iris/v2
+---
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: scorer
+spec:
+  predictor:
+    model:
+      modelFormat:
+        name: tinyml
+      storageUri: pvc://models/iris/v1
+---
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: tagger
+spec:
+  predictor:
+    serviceAccountName: models-reader
+    model:
+      modelFormat:
+        name: tinyml
+      storageUri: s3://models/iris/v1

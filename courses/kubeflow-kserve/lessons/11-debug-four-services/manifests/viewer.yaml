@@ -1,0 +1,13 @@
+# Not applied yet: kubectl apply -f manifests/viewer.yaml
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: viewer
+spec:
+  predictor:
+    minReplicas: 3
+    maxReplicas: 2
+    model:
+      modelFormat:
+        name: tinyml
+      storageUri: pvc://models/iris/v2

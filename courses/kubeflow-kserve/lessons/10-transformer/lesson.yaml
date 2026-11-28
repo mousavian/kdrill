@@ -1,0 +1,11 @@
+title: A transformer in front of the model
+goal: >
+  The mobile app sends flower measurements in millimetres and expects class
+  names back; the model takes centimetres and answers class numbers. Add a
+  transformer to the InferenceService `iris` (draft in
+  `manifests/isvc-transformer.yaml`): a second container in front of the
+  predictor that converts the request and the response, so that clients call
+  `iris` at its new address and every request still reaches the predictor.
+namespaces: [serve]
+timeout: 240s
+concepts: [transformer, pre-processing, post-processing, predictor_host, status.address.url, two Deployments, v1 protocol hop, container command and entrypoint]

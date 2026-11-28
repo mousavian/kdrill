@@ -1,0 +1,18 @@
+apiVersion: serving.kserve.io/v1alpha1
+kind: ServingRuntime
+metadata:
+  name: tiny
+spec:
+  supportedModelFormats:
+  - name: tinyml
+    version: "1"
+    autoSelect: true
+  protocolVersions: [v1, v2]
+  containers:
+  - name: kserve-container
+    image: kdrill.local/tiny-model:0.1.0
+    args: ["--model_name={{.Name}}", "--model_dir=/mnt/models", "--http_port=8080"]
+    ports: [{containerPort: 8080, protocol: TCP}]
+    resources:
+      requests: {cpu: 50m, memory: 64Mi}
+      limits: {cpu: 500m, memory: 192Mi}

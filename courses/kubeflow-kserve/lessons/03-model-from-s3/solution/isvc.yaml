@@ -1,0 +1,11 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: iris
+spec:
+  predictor:
+    serviceAccountName: models-reader
+    model:
+      modelFormat:
+        name: tinyml
+      storageUri: s3://models/iris/v2

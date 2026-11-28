@@ -1,0 +1,24 @@
+# Draft: a copy of the platform runtime with one more environment variable (SERVED_BY=debug).
+apiVersion: serving.kserve.io/v1alpha1
+kind: ServingRuntime
+metadata:
+  name: tiny-debug
+spec:
+  labels:
+    kdrill.dev/runtime: tiny-debug
+  supportedModelFormats:
+  - name: tinyml
+    version: "1"
+    autoSelect: true
+    priority: 1
+  protocolVersions: [v1, v2]
+  containers:
+  - name: kserve-container
+    image: kdrill.local/tiny-model:0.1.0
+    args: ["--model_name={{.Name}}", "--model_dir=/mnt/models", "--http_port=8080"]
+    env:
+    - {name: SERVED_BY, value: debug}
+    ports: [{containerPort: 8080, protocol: TCP}]
+    resources:
+      requests: {cpu: 50m, memory: 64Mi}
+      limits: {cpu: 500m, memory: 192Mi}

@@ -1,0 +1,25 @@
+# The platform's runtime for the tiny model server (cluster-wide).
+apiVersion: serving.kserve.io/v1alpha1
+kind: ClusterServingRuntime
+metadata:
+  name: tiny-prod
+spec:
+  supportedModelFormats:
+  - name: tinyml
+    version: "1"
+    autoSelect: true
+  protocolVersions: [v1, v2]
+  containers:
+  - name: kserve-container
+    image: kdrill.local/tiny-model:0.1.0
+    args: ["--model_name={{.Name}}", "--model_dir=/mnt/models", "--http_port=8080"]
+    env:
+    - {name: LOAD_DELAY, value: "10"}        # the model takes 10 s to load
+    - {name: PREDICT_COST_MS, value: "5"}
+    ports: [{containerPort: 8080, protocol: TCP}]
+    readinessProbe:
+      httpGet: {path: /v2/health/ready, port: 8080}
+      periodSeconds: 2
+    resources:
+      requests: {cpu: 100m, memory: 64Mi}
+      limits: {cpu: 500m, memory: 192Mi}

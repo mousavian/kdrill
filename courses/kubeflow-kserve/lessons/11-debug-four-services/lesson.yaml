@@ -1,0 +1,10 @@
+title: Debug four broken services
+goal: >
+  Four InferenceServices were handed over broken: `ranker`, `scorer`, `tagger`
+  and `viewer`. Each fails in a different place, and each place has its own
+  evidence. Get all four Ready and serving the right model (`ranker` and
+  `viewer` model v2, `scorer` and `tagger` model v1), and record for each
+  where the problem showed up in a ConfigMap `diagnosis`.
+namespaces: [serve]
+timeout: 360s
+concepts: [InferenceService conditions, status.modelStatus.lastFailureInfo, events, admission webhook rejection, storage-initializer logs, model container logs, NoSupportingRuntime, Init:Error, CrashLoopBackOff]

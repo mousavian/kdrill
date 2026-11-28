@@ -1,0 +1,10 @@
+title: The canary that isn't
+goal: >
+  The team rolled out model v2 of `iris` with `canaryTrafficPercent: 10`, as
+  every KServe tutorial says. Find out what that really did in Standard mode,
+  then do a real canary: `iris` keeps serving model v1, a new service
+  `iris-v2` serves v2, and an InferenceGraph `iris-split` sends 80 to 90
+  percent of the requests to the first and 10 to 20 percent to the second.
+namespaces: [serve]
+timeout: 300s
+concepts: [canaryTrafficPercent, Knative revisions, RollingUpdate, InferenceGraph, Splitter node, router, weights, serviceName, traffic split without a mesh]

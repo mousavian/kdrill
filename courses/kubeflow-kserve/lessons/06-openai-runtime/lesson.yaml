@@ -1,0 +1,11 @@
+title: An OpenAI-compatible runtime
+goal: >
+  Language-model servers do not speak the v1/v2 protocols but the OpenAI API.
+  The ServingRuntime `sim-llm` (draft in `manifests/runtime.yaml`) wraps a
+  vLLM-compatible simulator, and the InferenceService `chat` is not Ready.
+  Fix the runtime so that `chat` is Ready and clients can call
+  `/v1/chat/completions` with `"model": "chat"` (the service name), and
+  `/v1/models` lists it.
+namespaces: [serve]
+timeout: 240s
+concepts: [OpenAI-compatible API, ServingRuntime for LLMs, container port, targetPort, model name from the service, vLLM metrics, LLMInferenceService]

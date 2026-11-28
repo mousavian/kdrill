@@ -1,0 +1,11 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: iris-debug
+spec:
+  predictor:
+    model:
+      modelFormat:
+        name: tinyml
+      runtime: tiny-debug
+      storageUri: pvc://models/iris/v1

@@ -1,0 +1,11 @@
+# Today: the predictor alone. Clients send centimetres and get class numbers.
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: iris
+spec:
+  predictor:
+    model:
+      modelFormat:
+        name: tinyml
+      storageUri: pvc://models/iris/v2

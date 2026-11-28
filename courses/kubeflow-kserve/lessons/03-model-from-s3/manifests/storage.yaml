@@ -1,0 +1,15 @@
+# Draft: the credentials for the model store. The service account is not linked to the secret yet, the secret
+# has no endpoint and no real keys.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: s3-credentials
+type: Opaque
+stringData:
+  AWS_ACCESS_KEY_ID: CHANGE-ME
+  AWS_SECRET_ACCESS_KEY: CHANGE-ME
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: models-reader

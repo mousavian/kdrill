@@ -1,0 +1,10 @@
+title: Autoscaling in Standard mode
+goal: >
+  Under load, `iris` stays at one replica and falls behind. KServe in
+  Standard mode scales with a plain HorizontalPodAutoscaler. Configure the
+  InferenceService so that it runs between 1 and 3 replicas, scaling on CPU at
+  50 percent of the request, and watch it scale up when the load generator
+  runs. (No Knative: there is no scale to zero.)
+namespaces: [serve]
+timeout: 300s
+concepts: [HorizontalPodAutoscaler, minReplicas, maxReplicas, scaleMetric, scaleTarget, CPU utilization of requests, metrics-server, scale to zero, KEDA]

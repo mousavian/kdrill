@@ -1,0 +1,11 @@
+title: Capstone - the flower service
+goal: >
+  Bring the `flowers` service to production quality. The bundle in
+  `manifests/` has five faults across the runtime, the storage credentials,
+  the transformer, the readiness probe and the scaling. Fix them so that
+  `flowers` serves model v2 from the S3 store, answers millimetres with class
+  names at its address, scales between 1 and 2 replicas on CPU (target 60
+  percent), and survives a rollout without failing a request.
+namespaces: [serve]
+timeout: 420s
+concepts: [ClusterServingRuntime, storage initializer, S3 credentials, transformer, readiness probe, HPA, rolling update, debugging chain]

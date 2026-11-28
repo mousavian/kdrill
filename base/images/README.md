@@ -7,6 +7,22 @@ and imports it into the cluster with `k3d image import -c "$KDRILL_CLUSTER"`.
 `build.sh` must be idempotent: skip the build when the tag already exists in
 Docker, and always (re)import, because a nuked cluster loses imported images.
 
+## tiny-model (`kdrill.local/tiny-model:0.1.0`)
+
+Created by the kubeflow-kserve course. `FROM python:3.13-alpine` (pinned by digest, linux/amd64 and linux/arm64), standard
+library only, about 70 MB; `build.sh` builds it with a plain `docker build` (no pip, no extra downloads) and imports it into the
+cluster; the `tiny-model-image` component runs it on `course start`. Bump `TINY_MODEL_VERSION` in `build.sh` when the
+contents change (the build is skipped when the tag exists).
+
+- `/app/server.py` (the image's entry point): a nearest-centroid classifier on four numbers (the "iris" flower model, a small
+  `model.json` found under `--model_dir`, default `/mnt/models`) that serves the KServe **v1** (`/v1/models/NAME:predict`) and **v2**
+  (`/v2/models/NAME/infer`, health, ready, metadata) protocols plus `/metrics`. Flags: `--model_name`, `--model_dir`,
+  `--http_port`, `--builtin`. Environment knobs used by lessons: `LOAD_DELAY`, `LOAD_MEMORY_MB`, `PREDICT_COST_MS`,
+  `SERVED_BY` (header `X-Served-By`), `MODEL_VERSION_LABEL`, `TERM_GRACE`. Every reply carries the model version
+  (`X-Model-Version`).
+- `/app/transformer.py`: a KServe-style transformer (millimetres to centimetres, class numbers to names); it takes the arguments
+  KServe adds to a custom transformer (`--model_name`, `--predictor_host`, `--http_port`).
+
 ## ml-tiny (`kdrill.local/ml-tiny:0.1.0`)
 
 Created by the training-platform course (then called training); later courses (fine-tuning, kubeflow) reuse

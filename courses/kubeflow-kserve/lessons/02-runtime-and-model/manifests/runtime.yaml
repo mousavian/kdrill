@@ -1,0 +1,17 @@
+# Draft ServingRuntime: how to run the tiny model server. It has three mistakes.
+apiVersion: serving.kserve.io/v1alpha1
+kind: ServingRuntime
+metadata:
+  name: tiny
+spec:
+  supportedModelFormats:
+  - name: tinyml
+    version: "1"
+  protocolVersions: [v1, v2]
+  containers:
+  - name: server
+    image: kdrill.local/tiny-model:0.1.0
+    ports: [{containerPort: 8080, protocol: TCP}]
+    resources:
+      requests: {cpu: 50m, memory: 64Mi}
+      limits: {cpu: 500m, memory: 192Mi}

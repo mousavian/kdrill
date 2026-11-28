@@ -1,0 +1,13 @@
+apiVersion: serving.kserve.io/v1alpha1
+kind: InferenceGraph
+metadata:
+  name: iris-split
+spec:
+  nodes:
+    root:
+      routerType: Splitter
+      steps:
+      - serviceName: iris
+        weight: 85
+      - serviceName: iris-v2
+        weight: 15

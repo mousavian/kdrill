@@ -1,0 +1,10 @@
+title: Models from an S3 store
+goal: >
+  The retrained model lives in a MinIO bucket, `s3://models/iris/v2`, behind
+  credentials. The InferenceService `iris` points at it, and its pod is stuck
+  in `Init:Error`. Give the pod the credentials the KServe way (a Secret with
+  S3 annotations, attached to a ServiceAccount that the InferenceService uses)
+  so that the storage initializer downloads the model and `iris` serves it.
+namespaces: [serve]
+timeout: 240s
+concepts: [storage initializer, init container, s3:// storageUri, Secret annotations serving.kserve.io/s3-*, ServiceAccount secrets, serviceAccountName, /mnt/models]

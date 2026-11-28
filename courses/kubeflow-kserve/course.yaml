@@ -1,0 +1,16 @@
+title: KServe - serving models with InferenceServices
+description: >
+  KServe v0.21 in its Standard mode (plain Deployments, Services and HPAs: no
+  Knative, no Istio, no cert-manager) on one small cluster. An InferenceService
+  says which model to serve; a (Cluster)ServingRuntime says how. The lessons
+  serve a tiny classifier with a purpose-built model server, and an
+  OpenAI-style endpoint with a simulator: your first InferenceService with a
+  custom container, runtimes and models from a PVC, models from an S3 store
+  (MinIO) through the storage initializer and a service account, which runtime
+  wins, the v1 and v2 inference protocols and model metadata, an OpenAI-
+  compatible runtime, probes, resources and slow model loads, CPU autoscaling,
+  why `canaryTrafficPercent` does nothing in this mode and how to split traffic
+  with an InferenceGraph instead, a transformer in front of the predictor,
+  debugging four broken services, and a capstone with planted faults.
+kind: real-light
+components: [metrics-server, tiny-model-image, kserve]
