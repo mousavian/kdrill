@@ -1,0 +1,5 @@
+Check the README's list against the draft, one item at a time, and run it to see the rest. Experiment specs cannot be edited, so each fix is delete + apply; failures show up within half a minute. Start with what the first Trials say (`kubectl get trials,pods`, `kubectl describe pod`).
+---
+The draft has at least five problems, all from earlier lessons: the training container is killed (resources), `n_layer` is declared a double (type), the loss is not `name=value` (metrics filter), the median-stop rule needs `retain` (lesson 10), and nothing puts the Trials in the queue (label in `trialSpec.metadata`). The checklist also asks for a log-scale learning rate and a fixed seed.
+---
+The algorithm settings list is `random_state`; the scale is `feasibleSpace.distribution: logUniform`. The filter is `metricsCollectorSpec.source.filter.metricsFormat: ["step [0-9]+/[0-9]+ (loss) ([0-9.]+)"]`. Memory: the run needs about 400 MB. Early stopping hangs the Experiment when the Job of an early-stopped Trial is deleted: `retain: true`.

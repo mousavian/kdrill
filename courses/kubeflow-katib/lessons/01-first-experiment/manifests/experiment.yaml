@@ -1,0 +1,42 @@
+# Search the learning rate of the tiny GPT: four short training runs, two at a time.
+apiVersion: kubeflow.org/v1beta1
+kind: Experiment
+metadata:
+  name: lr-search
+spec:
+  objective:
+    type: minimize                     # lower is better
+    objectiveMetricName: val_loss      # what the training run prints at the end: val_loss=2.87
+    additionalMetricNames: [final_loss]
+  algorithm:
+    algorithmName: random
+  parallelTrialCount: 2                # Trials running at the same time
+  maxTrialCount: 4                     # Trials in total
+  maxFailedTrialCount: 1
+  parameters:                          # the search space
+  - name: lr
+    parameterType: double
+    feasibleSpace: {min: "0.0005", max: "0.01"}
+  trialTemplate:                       # what one Trial runs: a Job with the learning rate filled in
+    primaryContainerName: train        # the container whose output is the metrics source
+    trialParameters:
+    - name: learningRate               # the placeholder ${trialParameters.learningRate} ...
+      reference: lr                    # ... takes the value Katib picked for the parameter lr
+    trialSpec:
+      apiVersion: batch/v1
+      kind: Job
+      spec:
+        backoffLimit: 0
+        template:
+          spec:
+            restartPolicy: Never
+            containers:
+            - name: train
+              image: kdrill.local/ml-tiny:0.1.0
+              command: [train]
+              args: [--steps, "100", --seed, "3", --lr, "${trialParameters.learningRate}", --log-every, "50"]
+              env:
+              - {name: OMP_NUM_THREADS, value: "1"}
+              resources:
+                requests: {cpu: 250m, memory: 450Mi}
+                limits: {memory: 768Mi}

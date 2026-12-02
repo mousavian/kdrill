@@ -1,0 +1,52 @@
+apiVersion: kubeflow.org/v1beta1
+kind: Experiment
+metadata:
+  name: early-stop
+spec:
+  objective:
+    type: minimize
+    objectiveMetricName: loss
+  algorithm:
+    algorithmName: random
+    algorithmSettings:
+    - {name: random_state, value: "7"}
+  earlyStopping:
+    algorithmName: medianstop
+    algorithmSettings:
+    - {name: min_trials_required, value: "2"}      # Trials that must have finished before a median exists
+    - {name: start_step, value: "4"}               # the rule applies from the 4th reported loss value
+  parallelTrialCount: 2
+  maxTrialCount: 10
+  maxFailedTrialCount: 1
+  parameters:
+  - name: lr
+    parameterType: discrete
+    feasibleSpace: {list: ["0.00001", "0.00002", "0.00004", "0.00008", "0.006"]}
+  metricsCollectorSpec:
+    collector: {kind: StdOut}
+    source:
+      filter:
+        metricsFormat: ["step [0-9]+/[0-9]+ (loss) ([0-9.]+)"]
+  trialTemplate:
+    retain: true                       # an early-stopped Trial's Job must stay until its metrics are read
+    primaryContainerName: train
+    trialParameters:
+    - {name: learningRate, reference: lr}
+    trialSpec:
+      apiVersion: batch/v1
+      kind: Job
+      spec:
+        backoffLimit: 0
+        template:
+          spec:
+            restartPolicy: Never
+            containers:
+            - name: train
+              image: kdrill.local/ml-tiny:0.1.0
+              command: [train]
+              args: [--steps, "200", --seed, "3", --lr, "${trialParameters.learningRate}", --log-every, "10"]
+              env:
+              - {name: OMP_NUM_THREADS, value: "1"}
+              resources:
+                requests: {cpu: 250m, memory: 450Mi}
+                limits: {memory: 768Mi}

@@ -1,0 +1,8 @@
+title: Kueue quota around Trials
+goal: >
+  The Experiment `queued-search` starts four Trials at once and ignores the team's
+  quota. Submit its Trials through the Kueue queue `tuning`, so that Kueue admits
+  only as many as the quota allows (two at a time) while Katib still asks for four.
+namespaces: [drill]
+timeout: 240s
+concepts: [Kueue, LocalQueue, ClusterQueue, queue-name label, Workload, admission, suspended Job, quota vs parallelTrialCount, trialSpec metadata]

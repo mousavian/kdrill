@@ -1,0 +1,8 @@
+title: Budgets, goals and failed Trials
+goal: >
+  The Experiment `budget` dies on its first Trials. Find out why, fix it, and
+  budget the search: at most two Trials at a time, up to twelve in total, and stop
+  as soon as one Trial brings val_loss down to 3.2.
+namespaces: [drill]
+timeout: 180s
+concepts: [maxTrialCount, parallelTrialCount, maxFailedTrialCount, objective goal, ExperimentGoalReached, OOMKilled Trial, Trial conditions]

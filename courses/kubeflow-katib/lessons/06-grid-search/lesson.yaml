@@ -1,0 +1,8 @@
+title: Grid search
+goal: >
+  Evaluate exactly six configurations of the tiny GPT, every combination of three
+  learning rates (0.002, 0.005, 0.008) and two layer counts (1, 2), each exactly
+  once, with Katib's grid algorithm, and read off the winner.
+namespaces: [drill]
+timeout: 180s
+concepts: [grid algorithm, step, search space size, maxTrialCount, Suggestion failure, exhaustive search]

@@ -4,10 +4,10 @@
 there that still has a `BUILD.md`. If that is not this one, stop reading this
 file and open that course's brief instead.
 
-**Progress:** Course 1 (`kubeflow-trainer`, 11 lessons, Trainer v2.4.0) and Course 2 (`kubeflow-kserve`, 12 lessons, KServe
-v0.21.0 in Standard mode) are **built** (see STATUS.md and "Notes from building Course 1" / "Notes from building Course 2" at
-the end of this file). Continue with Course 3 (`kubeflow-katib`); do not rebuild Courses 1 and 2. Keep this file until the last
-Kubeflow course is built.
+**Progress:** Course 1 (`kubeflow-trainer`, 11 lessons, Trainer v2.4.0), Course 2 (`kubeflow-kserve`, 12 lessons, KServe
+v0.21.0 in Standard mode) and Course 3 (`kubeflow-katib`, 14 lessons, Katib v0.19.0) are **built** (see STATUS.md and
+"Notes from building Course 1" / "Course 2" / "Course 3" at the end of this file). Continue with Course 4
+(`kubeflow-pipelines`); do not rebuild Courses 1 to 3. Keep this file until the last Kubeflow course is built.
 
 You are building kdrill course material in a fresh session. Read, in this
 order, before writing anything:
@@ -41,7 +41,7 @@ per session"; you may also stop after any of them and leave the rest):
 |---|---|---|---|
 | 1 | `courses/kubeflow-trainer` | Kubeflow Trainer (v2: `TrainJob`, runtimes) | **BUILT** (fits: controller about 60 MB) |
 | 2 | `courses/kubeflow-kserve` | KServe (`InferenceService`) in its no-Knative deployment mode | **BUILT** (fits: controller about 30 MB, no cert-manager) |
-| 3 | `courses/kubeflow-katib` | Katib (`Experiment`, `Suggestion`, `Trial`) | uncertain: needs a database; measure |
+| 3 | `courses/kubeflow-katib` | Katib (`Experiment`, `Suggestion`, `Trial`) | **BUILT** (fits: controller + DB manager + PostgreSQL about 55 MB) |
 | 4 | `courses/kubeflow-pipelines` | Kubeflow Pipelines | probably too heavy (API server, DB, object store, workflow controller); measure before committing to it |
 
 After the last one, replace this directory with either nothing (delete
@@ -238,3 +238,37 @@ Facts a later Kubeflow course can reuse (details in STATUS.md, decisions 65 onwa
 - Not taught: LLMInferenceService (needs Gateway API, LeaderWorkerSet and more), ModelMesh/multi-model serving, LocalModelCache,
   KEDA/OpenTelemetry autoscaling, the logger and batcher, explainers, gRPC, Knative (Serverless) mode, ingress/Gateway API
   exposure (disabled: `disableIngressCreation: true`).
+
+## Notes from building Course 3 (`kubeflow-katib`)
+
+Facts a later Kubeflow course can reuse (details in STATUS.md, decisions 75 onwards):
+
+- Katib v0.19.0 (latest stable on 2026-12-02; the API group is `kubeflow.org/v1beta1`, the Experiment/Suggestion/Trial CRDs have **no schema**:
+  `kubectl explain` shows nothing, validation is done by the controller's webhook and by the Suggestion service of the algorithm). It fits
+  easily: `base/components/katib` vendors the whole `katib-standalone-postgres` install (CRDs 3 KB, controller, DB manager, PostgreSQL,
+  webhook configurations) in three YAML files, with the controller, DB manager, PostgreSQL and the Trainer controller together under 200 MB.
+  PostgreSQL (`postgres:17-alpine`, about 36 MB resident) is the smallest database Katib supports (MySQL is about 400 MB); the UI is left out.
+  All images are multi-arch and pinned by index digest (`ghcr.io/kubeflow/katib/*:v0.19.0`).
+- **No cert-manager and no openssl**: `init.certGenerator.enable: true` in the `KatibConfig` makes the controller create its certificate, write the
+  Secret `katib-webhook-cert` and patch the `caBundle` of the webhook configurations `katib.kubeflow.org` (both must exist first: they are applied
+  before the controller starts). The pod mutating webhook (`mutator.pod.katib.kubeflow.org`) has failurePolicy Fail and acts on pods of namespaces
+  labelled `katib.kubeflow.org/metrics-collector-injection=enabled`: the `kubeflow` namespace is deliberately not labelled, and uninstall removes the
+  webhook configurations before the controller.
+- `trialResources` in the `KatibConfig` lists `TrainJob.v1alpha1.trainer.kubeflow.org` and `Job.v1.batch`. A CRD that is missing when the controller
+  starts is skipped with a log line (restart needed later), so `course.yaml` installs `kubeflow-trainer` before `katib`. TrainJob Trials work as they
+  are (the default success/failure conditions and primary pod labels `replicatedjob-name=node, job-completion-index=0` exist for TrainJob).
+  Trainer v2.4.0's `OptimizationJob` is not used; Katib is the thing taught.
+- Behaviour verified on the live cluster and relied on by the lessons: the StdOut collector rewrites the primary container's command to
+  `sh -c "... 1>/var/log/katib/metrics.log 2>&1 && echo completed > ..."` (so the training container's own log is empty; read the sidecar
+  `metrics-logger-and-collector`) and needs a `command`; the default filter is `name=value`; a Job with a missing objective ends
+  `MetricsUnavailable` (counts as failed) and the DB row has the value `unavailable`; the File collector fails the Trial (not MetricsUnavailable)
+  when the file does not exist; the pod webhook refuses pods when `primaryContainerName` is wrong (events on the Job, Trial stays Running);
+  `kubectl get trial -o ...` keeps the rendered spec in `spec.runSpec` after the Job is gone; grid needs `step` for doubles and `maxTrialCount` at
+  most the number of combinations (the Suggestion fails with the reason); skopt's `n_initial_points` defaults to 10 and `base_estimator` must be
+  GP/RF/ET/GBRT; `random_state` gives the same random sequence only if the request sizes are equal (parallelTrialCount 1); median stop stalls an
+  Experiment when Trials do not set `retain: true`; an Experiment can be extended only with `resumePolicy: LongRunning` or `FromVolume`; Kueue
+  admits Katib Trials through the `kueue.x-k8s.io/queue-name` label in `trialSpec.metadata.labels`.
+- Katib's timestamps: the training log lines start with `[2026-...Z]`, which is not RFC 3339, so metric rows get the zero time and "latest" is
+  not reliable: lessons use `min`/`max`.
+- Not taught: NAS (ENAS, DARTS), PBT, Hyperband, the Katib UI, the Python SDK, push-based collectors (`None`), TensorFlowEvent and Prometheus
+  collectors, MySQL/external databases, `FromVolume` resume (needs a PVC per Suggestion), `metricStrategies`.

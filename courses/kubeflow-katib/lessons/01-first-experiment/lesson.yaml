@@ -1,0 +1,8 @@
+title: Your first Experiment
+goal: >
+  Katib searches for the best learning rate of the tiny GPT. Get the prepared
+  Experiment `lr-search` to run: four Trials, each a real training run in its own
+  Job, and Katib's verdict on the best one.
+namespaces: [drill]
+timeout: 180s
+concepts: [Experiment, Suggestion, Trial, search space, objective, metrics collector, namespace label, random search]

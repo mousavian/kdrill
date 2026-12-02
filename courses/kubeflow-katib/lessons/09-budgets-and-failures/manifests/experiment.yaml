@@ -1,0 +1,40 @@
+apiVersion: kubeflow.org/v1beta1
+kind: Experiment
+metadata:
+  name: budget
+spec:
+  objective:
+    type: minimize
+    objectiveMetricName: val_loss
+  algorithm:
+    algorithmName: random
+  parallelTrialCount: 4
+  maxTrialCount: 12
+  maxFailedTrialCount: 1
+  parameters:
+  - name: lr
+    parameterType: double
+    feasibleSpace: {min: "0.003", max: "0.01"}
+  trialTemplate:
+    retain: true                     # keep the Jobs and pods of finished Trials
+    primaryContainerName: train
+    trialParameters:
+    - {name: learningRate, reference: lr}
+    trialSpec:
+      apiVersion: batch/v1
+      kind: Job
+      spec:
+        backoffLimit: 0
+        template:
+          spec:
+            restartPolicy: Never
+            containers:
+            - name: train
+              image: kdrill.local/ml-tiny:0.1.0
+              command: [train]
+              args: [--steps, "100", --seed, "3", --lr, "${trialParameters.learningRate}", --log-every, "50"]
+              env:
+              - {name: OMP_NUM_THREADS, value: "1"}
+              resources:
+                requests: {cpu: 250m, memory: 150Mi}
+                limits: {memory: 200Mi}

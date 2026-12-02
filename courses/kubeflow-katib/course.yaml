@@ -1,0 +1,17 @@
+title: Katib - hyperparameter tuning with Experiments
+description: >
+  Katib v0.19 on one small cluster: an Experiment says what to search (the
+  objective, the search space, the algorithm, the budget); a Suggestion service
+  proposes parameter sets and every Trial trains one of them in its own Job. The
+  lessons tune the tiny character-level GPT of the training-platform course:
+  your first Experiment and the Experiment, Suggestion and Trial objects, trial
+  templates and parameter types, where metrics come from (the StdOut sidecar,
+  `name=value` and your own formats, the File collector), grid, random and
+  Bayesian search with seeds and scales, budgets, goals and failed Trials, median
+  early stopping, resuming an Experiment and re-running the best configuration,
+  TrainJobs from Kubeflow Trainer as Trials, a Kueue quota around the Trials, and a
+  capstone with a planted-faults draft. Katib, a PostgreSQL database and the
+  Trainer controller together need under 200 MB.
+kind: real-compute
+components: [ml-tiny-image, jobset, kueue, kubeflow-trainer, katib]
+requires: [training-platform, kubeflow-trainer]

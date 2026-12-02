@@ -1,0 +1,9 @@
+title: Capstone - tune the tiny GPT on a shared cluster
+goal: >
+  Bring the draft Experiment `capstone` up to the team's checklist (README): a
+  log-scale seeded search of learning rate and layer count, the loss curve
+  collected, median early stopping that works, Trials queued behind the shared quota,
+  and no failed Trial. Several things in the draft are wrong.
+namespaces: [drill]
+timeout: 300s
+concepts: [parameter types, distribution, random_state, metricsFormat, early stopping and retain, resources, Kueue queue, budgets, debugging an Experiment]

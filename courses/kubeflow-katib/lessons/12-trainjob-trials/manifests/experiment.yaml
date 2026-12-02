@@ -1,0 +1,31 @@
+# Three Trials, each a TrainJob. Katib creates them; Trainer turns them into a JobSet, a Job and a pod.
+apiVersion: kubeflow.org/v1beta1
+kind: Experiment
+metadata:
+  name: trainjob-search
+spec:
+  objective:
+    type: minimize
+    objectiveMetricName: val_loss
+  algorithm:
+    algorithmName: random
+  parallelTrialCount: 3
+  maxTrialCount: 3
+  maxFailedTrialCount: 1
+  parameters:
+  - name: lr
+    parameterType: double
+    feasibleSpace: {min: "0.002", max: "0.01"}
+  trialTemplate:
+    retain: true
+    primaryContainerName: train
+    trialParameters:
+    - {name: learningRate, reference: lr}
+    trialSpec:
+      apiVersion: trainer.kubeflow.org/v1alpha1
+      kind: TrainJob
+      spec:
+        runtimeRef:
+          name: tiny-gpt
+        trainer:
+          args: [--steps, "100", --seed, "3", --lr, "${trialParameters.learningRate}", --log-every, "50"]

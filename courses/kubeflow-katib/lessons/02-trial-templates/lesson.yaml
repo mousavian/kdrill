@@ -1,0 +1,9 @@
+title: Trial templates and parameter types
+goal: >
+  The platform team keeps the trial template in a ConfigMap. Fix the Experiment
+  `tune-model` that uses it, so that three parameters (learning rate, number of
+  layers, batch size) reach every Trial's training command with the right types
+  and the Experiment finishes.
+namespaces: [drill]
+timeout: 180s
+concepts: [trial template, ConfigMap template, trialParameters, reference, parameter types, categorical, trialSpec.Name, immutable Experiment spec]

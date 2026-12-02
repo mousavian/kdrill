@@ -1,0 +1,38 @@
+# The platform team's trial template. Katib reads it when a Trial is created.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tiny-trial
+data:
+  trial.yaml: |
+    apiVersion: batch/v1
+    kind: Job
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+          - name: train
+            image: kdrill.local/ml-tiny:0.1.0
+            command: [train]
+            args:
+            - --steps
+            - "100"
+            - --seed
+            - "3"
+            - --lr
+            - "${trialParameters.learningRate}"
+            - --n-layer
+            - "${trialParameters.layers}"
+            - --batch-size
+            - "${trialParameters.batch}"
+            - --run-name
+            - "${trialParameters.trialName}"
+            - --log-every
+            - "50"
+            env:
+            - {name: OMP_NUM_THREADS, value: "1"}
+            resources:
+              requests: {cpu: 250m, memory: 450Mi}
+              limits: {memory: 768Mi}

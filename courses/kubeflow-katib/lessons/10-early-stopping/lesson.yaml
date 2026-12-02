@@ -1,0 +1,9 @@
+title: Early stopping with the median rule
+goal: >
+  Most learning rates in the Experiment `early-stop` are hopeless, and Katib should
+  stop those Trials after a few steps instead of training them to the end. Make
+  the median-stop rule work: Trials must end EarlyStopped, and the Experiment must
+  still finish.
+namespaces: [drill]
+timeout: 300s
+concepts: [early stopping, medianstop, min_trials_required, start_step, EarlyStopped, earlyStoppingRules, retain, per-step metrics]

@@ -1,0 +1,46 @@
+apiVersion: kubeflow.org/v1beta1
+kind: Experiment
+metadata:
+  name: curve
+spec:
+  objective:
+    type: minimize
+    objectiveMetricName: loss
+  algorithm:
+    algorithmName: random
+  parallelTrialCount: 3
+  maxTrialCount: 3
+  maxFailedTrialCount: 1
+  parameters:
+  - name: lr
+    parameterType: double
+    feasibleSpace: {min: "0.002", max: "0.01"}
+  metricsCollectorSpec:
+    collector: {kind: StdOut}
+    source:
+      filter:
+        # two capture groups: the metric name and its value; anchored on "step N/M" so that
+        # the "loss" inside "val_loss 2.8774" is not read as a second loss
+        metricsFormat: ["step [0-9]+/[0-9]+ (loss) ([0-9.]+)"]
+  trialTemplate:
+    primaryContainerName: train
+    trialParameters:
+    - {name: learningRate, reference: lr}
+    trialSpec:
+      apiVersion: batch/v1
+      kind: Job
+      spec:
+        backoffLimit: 0
+        template:
+          spec:
+            restartPolicy: Never
+            containers:
+            - name: train
+              image: kdrill.local/ml-tiny:0.1.0
+              command: [train]
+              args: [--steps, "100", --seed, "3", --lr, "${trialParameters.learningRate}", --log-every, "20"]
+              env:
+              - {name: OMP_NUM_THREADS, value: "1"}
+              resources:
+                requests: {cpu: 250m, memory: 450Mi}
+                limits: {memory: 768Mi}

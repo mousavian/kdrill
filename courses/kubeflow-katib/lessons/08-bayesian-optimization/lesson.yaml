@@ -1,0 +1,8 @@
+title: Bayesian optimization and the Suggestion service
+goal: >
+  Run the Experiment `bayes` with Bayesian optimization on a budget of 8 Trials so
+  that the surrogate model, not random draws, chooses the later Trials, and keep
+  the Suggestion service alive to look at what it was asked and what it answered.
+namespaces: [drill]
+timeout: 180s
+concepts: [bayesianoptimization, skopt, algorithmSettings, n_initial_points, base_estimator, Suggestion service, resumePolicy LongRunning]

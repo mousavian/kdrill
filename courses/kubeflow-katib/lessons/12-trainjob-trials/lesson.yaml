@@ -1,0 +1,9 @@
+title: TrainJobs as Trials
+goal: >
+  Run the Experiment `trainjob-search` with Kubeflow Trainer doing the training:
+  each Trial must be a TrainJob of the platform's runtime `tiny-gpt` (so Katib
+  tunes, Trainer trains), with Katib's metrics collector reading the training
+  pod. Right now no Trial gets a pod.
+namespaces: [drill]
+timeout: 240s
+concepts: [TrainJob trial, trialResources, ClusterTrainingRuntime, primaryContainerName, primaryPodLabels, ownership chain, Katib with Trainer]

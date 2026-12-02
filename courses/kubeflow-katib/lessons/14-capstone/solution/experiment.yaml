@@ -1,0 +1,59 @@
+apiVersion: kubeflow.org/v1beta1
+kind: Experiment
+metadata:
+  name: capstone
+spec:
+  objective:
+    type: minimize
+    objectiveMetricName: loss
+  algorithm:
+    algorithmName: random
+    algorithmSettings:
+    - {name: random_state, value: "5"}
+  earlyStopping:
+    algorithmName: medianstop
+    algorithmSettings:
+    - {name: min_trials_required, value: "3"}
+    - {name: start_step, value: "4"}
+  parallelTrialCount: 4
+  maxTrialCount: 8
+  maxFailedTrialCount: 2
+  parameters:
+  - name: lr
+    parameterType: double
+    feasibleSpace: {min: "0.00002", max: "0.01", distribution: logUniform}
+  - name: n_layer
+    parameterType: int
+    feasibleSpace: {min: "1", max: "3"}
+  metricsCollectorSpec:
+    collector: {kind: StdOut}
+    source:
+      filter:
+        metricsFormat: ["step [0-9]+/[0-9]+ (loss) ([0-9.]+)"]
+  trialTemplate:
+    retain: true
+    primaryContainerName: train
+    trialParameters:
+    - {name: learningRate, reference: lr}
+    - {name: layers, reference: n_layer}
+    trialSpec:
+      apiVersion: batch/v1
+      kind: Job
+      metadata:
+        labels:
+          kueue.x-k8s.io/queue-name: capstone
+      spec:
+        backoffLimit: 0
+        template:
+          spec:
+            restartPolicy: Never
+            containers:
+            - name: train
+              image: kdrill.local/ml-tiny:0.1.0
+              command: [train]
+              args: [--steps, "150", --seed, "3", --lr, "${trialParameters.learningRate}", --n-layer, "${trialParameters.layers}", --log-every, "10"]
+              env:
+              - {name: OMP_NUM_THREADS, value: "1"}
+              resources:
+                requests: {cpu: 250m, memory: 450Mi}
+                limits: {memory: 768Mi}

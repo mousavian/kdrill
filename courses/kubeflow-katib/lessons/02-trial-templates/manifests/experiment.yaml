@@ -1,0 +1,37 @@
+# Tune three parameters of the tiny GPT with the platform's template. It has two mistakes.
+apiVersion: kubeflow.org/v1beta1
+kind: Experiment
+metadata:
+  name: tune-model
+spec:
+  objective:
+    type: minimize
+    objectiveMetricName: val_loss
+  algorithm:
+    algorithmName: random
+  parallelTrialCount: 3
+  maxTrialCount: 6
+  maxFailedTrialCount: 2
+  parameters:
+  - name: lr
+    parameterType: double
+    feasibleSpace: {min: "0.001", max: "0.01"}
+  - name: n_layer
+    parameterType: double
+    feasibleSpace: {min: "1", max: "3"}
+  - name: batch_size
+    parameterType: categorical
+    feasibleSpace: {list: ["16", "32"]}
+  trialTemplate:
+    primaryContainerName: train
+    successCondition: status.conditions.#(type=="Complete")#|#(status=="True")#   # a ConfigMap template needs both:
+    failureCondition: status.conditions.#(type=="Failed")#|#(status=="True")#     # Katib cannot guess them for it
+    trialParameters:
+    - {name: learningRate, reference: lr}
+    - {name: layers, reference: n-layer}
+    - {name: batch, reference: batch_size}
+    - {name: trialName, reference: "${trialSpec.Name}"}      # the Trial's own name
+    configMap:
+      configMapName: tiny-trial
+      configMapNamespace: drill
+      templatePath: trial.yaml

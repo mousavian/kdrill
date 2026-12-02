@@ -1,0 +1,8 @@
+title: Random search, scales and seeds
+goal: >
+  Search the learning rate on a log scale from 0.00005 to 0.01 with random search,
+  and make the search reproducible: two Experiments `rand-a` and `rand-b` must
+  try exactly the same learning rates.
+namespaces: [drill]
+timeout: 180s
+concepts: [random algorithm, distribution (uniform, logUniform), random_state, algorithmSettings, reproducibility]

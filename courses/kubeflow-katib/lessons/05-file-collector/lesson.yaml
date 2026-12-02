@@ -1,0 +1,9 @@
+title: The File metrics collector
+goal: >
+  The team's training code writes its metrics to a file and keeps stdout for
+  humans. Switch the Experiment `file-metrics` to the File collector: Katib must
+  read /katib/train.log, and the training container's own log must stay readable
+  with `kubectl logs`.
+namespaces: [drill]
+timeout: 180s
+concepts: [File collector, fileSystemPath, shared volume, sidecar, TEXT and JSON format, StdOut vs File]

@@ -1,0 +1,43 @@
+apiVersion: kubeflow.org/v1beta1
+kind: Experiment
+metadata:
+  name: queued-search
+spec:
+  objective:
+    type: minimize
+    objectiveMetricName: val_loss
+  algorithm:
+    algorithmName: random
+  parallelTrialCount: 4
+  maxTrialCount: 6
+  maxFailedTrialCount: 1
+  parameters:
+  - name: lr
+    parameterType: double
+    feasibleSpace: {min: "0.002", max: "0.01"}
+  trialTemplate:
+    retain: true                       # keep the Jobs and their Kueue Workloads for inspection
+    primaryContainerName: train
+    trialParameters:
+    - {name: learningRate, reference: lr}
+    trialSpec:
+      apiVersion: batch/v1
+      kind: Job
+      metadata:
+        labels:
+          kueue.x-k8s.io/queue-name: tuning      # submit every Trial's Job to the queue
+      spec:
+        backoffLimit: 0
+        template:
+          spec:
+            restartPolicy: Never
+            containers:
+            - name: train
+              image: kdrill.local/ml-tiny:0.1.0
+              command: [train]
+              args: [--steps, "100", --seed, "3", --lr, "${trialParameters.learningRate}", --log-every, "50"]
+              env:
+              - {name: OMP_NUM_THREADS, value: "1"}
+              resources:
+                requests: {cpu: 250m, memory: 450Mi}
+                limits: {memory: 768Mi}

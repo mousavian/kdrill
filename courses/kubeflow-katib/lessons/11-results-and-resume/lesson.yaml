@@ -1,0 +1,8 @@
+title: Reading results, resuming and re-running the best
+goal: >
+  Extend the finished search `tune` from three to six Trials without losing the
+  first three, then train the best configuration Katib found, taken from the
+  Experiment's own result, for 400 steps.
+namespaces: [drill]
+timeout: 240s
+concepts: [currentOptimalTrial, Trial observation, resumePolicy, LongRunning, FromVolume, restarting an Experiment, editable budgets]

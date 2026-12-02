@@ -1,0 +1,36 @@
+apiVersion: kubeflow.org/v1beta1
+kind: Experiment
+metadata:
+  name: tune-model
+spec:
+  objective:
+    type: minimize
+    objectiveMetricName: val_loss
+  algorithm:
+    algorithmName: random
+  parallelTrialCount: 3
+  maxTrialCount: 6
+  maxFailedTrialCount: 2
+  parameters:
+  - name: lr
+    parameterType: double
+    feasibleSpace: {min: "0.001", max: "0.01"}
+  - name: n_layer
+    parameterType: int                                        # was double: "2.3917" is not a number of layers
+    feasibleSpace: {min: "1", max: "3"}
+  - name: batch_size
+    parameterType: categorical
+    feasibleSpace: {list: ["16", "32"]}
+  trialTemplate:
+    primaryContainerName: train
+    successCondition: status.conditions.#(type=="Complete")#|#(status=="True")#   # a ConfigMap template needs both:
+    failureCondition: status.conditions.#(type=="Failed")#|#(status=="True")#     # Katib cannot guess them for it
+    trialParameters:
+    - {name: learningRate, reference: lr}
+    - {name: layers, reference: n_layer}                      # was n-layer: no such parameter
+    - {name: batch, reference: batch_size}
+    - {name: trialName, reference: "${trialSpec.Name}"}
+    configMap:
+      configMapName: tiny-trial
+      configMapNamespace: drill
+      templatePath: trial.yaml

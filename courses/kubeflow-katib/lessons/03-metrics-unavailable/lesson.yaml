@@ -1,0 +1,8 @@
+title: Where metrics come from
+goal: >
+  The Experiment `sweep` ends Failed: every Trial trained fine but Katib has no
+  metric for it. Find out where Katib looks for metrics, fix the Experiment, and
+  get a finished search with a value stored for the objective of every Trial.
+namespaces: [drill]
+timeout: 180s
+concepts: [metrics collector sidecar, StdOut collector, name=value format, MetricsUnavailable, retain, maxFailedTrialCount]

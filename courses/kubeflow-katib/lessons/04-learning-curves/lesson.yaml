@@ -1,0 +1,8 @@
+title: Learning curves with a metrics format
+goal: >
+  The Experiment `curve` wants the training loss at every logged step, not just the
+  final numbers. Teach the StdOut collector to read the loss out of the training
+  log lines, so that every Trial stores its whole loss curve in Katib.
+namespaces: [drill]
+timeout: 180s
+concepts: [metricsFormat, filter regular expression, metric history, observation min/max/latest, per-step metrics]
